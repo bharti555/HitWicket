@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Score - Cricinfo HUD</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e27;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* HUD Background */
+        .hud-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            z-index: -1;
+        }
+
+        .hud-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+        }
+
+        /* Header Styles */
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(10, 14, 39, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .logo span {
+            color: #ff00ff;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+
+        .hud-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .hud-nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .hud-nav a:hover {
+            color: #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .hud-nav a.active {
+            color: #00ffff;
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .hud-title {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00ffff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Scorecard Container */
+        .scorecard-wrapper {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .scorecard {
+            background: rgba(26, 31, 58, 0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: rgba(10, 14, 39, 0.6);
+            padding: 15px 20px;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .title {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .match-info {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .venue-info {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .scores {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+            background: rgba(26, 31, 58, 0.4);
+        }
+
+        .team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flag {
+            width: 30px;
+            height: 20px;
+        }
+
+        .team-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .match-status {
+            padding: 15px 20px;
+            background: rgba(0, 255, 255, 0.1);
+            font-weight: bold;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+        }
+
+        .current-rr {
+            padding: 10px 20px;
+            background: rgba(26, 31, 58, 0.4);
+            font-size: 14px;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+            color: #aaa;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 20px;
+            padding: 15px 20px;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+            overflow-x: auto;
+            background: rgba(10, 14, 39, 0.4);
+        }
+
+        .tab {
+            padding: 8px 0;
+            cursor: pointer;
+            white-space: nowrap;
+            color: #888;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: #00ffff;
+        }
+
+        .tab.active {
+            color: #00ffff;
+            font-weight: bold;
+            border-bottom: 3px solid #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .innings-header {
+            background: rgba(0, 255, 255, 0.15);
+            padding: 12px 20px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #00ffff;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(10, 14, 39, 0.6);
+            padding: 12px 8px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            color: #00ffff;
+        }
+
+        th:first-child {
+            padding-left: 20px;
+        }
+
+        td {
+            padding: 12px 8px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #ddd;
+        }
+
+        td:first-child {
+            padding-left: 20px;
+        }
+
+        tr:hover {
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .batsman-name {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .dismissal {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .bowling-section {
+            margin-top: 20px;
+        }
+
+        .fow {
+            background: rgba(10, 14, 39, 0.4);
+            padding: 15px 20px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #888;
+            border-top: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .fow-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #00ffff;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+        }
+
+        .extras-row {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hud-header {
+                flex-direction: column;
+                gap: 20px;
+                padding: 15px 20px;
+            }
+
+            .hud-nav {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hud-title {
+                font-size: 32px;
+            }
+
+            .scores {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .scorecard-wrapper {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hud-bg"></div>
+
+    <header class="hud-header">
+        <div class="logo">CRICINFO <span>HUD</span></div>
+        <nav class="hud-nav">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="player.html">Players</a>
+            <a href="series.html">Series</a>
+            <a href="teams.html">Teams</a>
+            <a href="livescore.html" class="active">Live Score</a>
+        </nav>
+    </header>
+
+    <section class="page-title">
+        <h1 class="hud-title">Live Matches</h1>
+    </section>
+
+    <div class="scorecard-wrapper">
+        <div class="scorecard">
+            <div class="header">
+                <div class="title">India vs South Africa, 2nd Test at Guwahati, IND vs SA, Nov 22 2025 - Live Scorecard</div>
+                <div class="match-info">STUMPS • Starts 9:00 AM</div>
+                <div class="venue-info">2nd Test, Guwahati, November 22 - 26, 2025, South Africa tour of India</div>
+            </div>
+
+            <div class="scores">
+                <div class="team">
+                    <span class="flag">🇿🇦</span>
+                    <span class="team-name">South Africa</span>
+                    <span class="score">489</span>
+                </div>
+                <div class="team">
+                    <span class="flag">🇮🇳</span>
+                    <span class="team-name">India</span>
+                    <span class="score">(6.1 ov) 9/0</span>
+                </div>
+            </div>
+
+            <div class="match-status">Day 2 - India trail by 480 runs.</div>
+            <div class="current-rr">Current RR: 1.45</div>
+
+            <div class="tabs">
+                <div class="tab active">Live</div>
+                <div class="tab">Scorecard</div>
+                <div class="tab">Report</div>
+                <div class="tab">Commentary</div>
+                <div class="tab">Live Stats</div>
+                <div class="tab">Day 2 Blog</div>
+                <div class="tab">News</div>
+                <div class="tab">Videos</div>
+                <div class="tab">Photos</div>
+                <div class="tab">Table</div>
+                <div class="tab">Playing XI</div>
+                <div class="tab">Fantasy</div>
+            </div>
+
+            <div class="innings-header">South Africa 1st Innings</div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Batting</th>
+                            <th>R</th>
+                            <th>B</th>
+                            <th>M</th>
+                            <th>4s</th>
+                            <th>6s</th>
+                            <th>SR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Aiden Markram</div>
+                                <div class="dismissal">b Bumrah</div>
+                            </td>
+                            <td>38</td>
+                            <td>81</td>
+                            <td>114</td>
+                            <td>5</td>
+                            <td>0</td>
+                            <td>46.91</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Ryan Rickelton</div>
+                                <div class="dismissal">c †Pant b Kuldeep Yadav</div>
+                            </td>
+                            <td>35</td>
+                            <td>82</td>
+                            <td>118</td>
+                            <td>5</td>
+                            <td>0</td>
+                            <td>42.68</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Tristan Stubbs</div>
+                                <div class="dismissal">c Rahul b Kuldeep Yadav</div>
+                            </td>
+                            <td>49</td>
+                            <td>112</td>
+                            <td>152</td>
+                            <td>4</td>
+                            <td>2</td>
+                            <td>43.75</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Temba Bavuma (c)</div>
+                                <div class="dismissal">c Jaiswal b Jadeja</div>
+                            </td>
+                            <td>41</td>
+                            <td>92</td>
+                            <td>124</td>
+                            <td>5</td>
+                            <td>0</td>
+                            <td>44.56</td>
+                            </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Tony de Zorzi</div>
+                                <div class="dismissal">c †Pant b Mohammed Siraj</div>
+                            </td>
+                            <td>28</td>
+                            <td>59</td>
+                            <td>99</td>
+                            <td>3</td>
+                            <td>1</td>
+                            <td>47.45</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Wiaan Mulder</div>
+                                <div class="dismissal">c Jaiswal b Kuldeep Yadav</div>
+                            </td>
+                            <td>13</td>
+                            <td>18</td>
+                            <td>18</td>
+                            <td>2</td>
+                            <td>0</td>
+                            <td>72.22</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Senuran Muthusamy</div>
+                                <div class="dismissal">c Jaiswal b Mohammed Siraj</div>
+                            </td>
+                            <td>109</td>
+                            <td>206</td>
+                            <td>299</td>
+                            <td>10</td>
+                            <td>2</td>
+                            <td>52.91</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Kyle Verreynne †</div>
+                                <div class="dismissal">st †Pant b Jadeja</div>
+                            </td>
+                            <td>45</td>
+                            <td>122</td>
+                            <td>162</td>
+                            <td>5</td>
+                            <td>0</td>
+                            <td>36.88</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Marco Jansen</div>
+                                <div class="dismissal">b Kuldeep Yadav</div>
+                            </td>
+                            <td>93</td>
+                            <td>91</td>
+                            <td>147</td>
+                            <td>6</td>
+                            <td>7</td>
+                            <td>102.19</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Simon Harmer</div>
+                                <div class="dismissal">b Bumrah</div>
+                            </td>
+                            <td>5</td>
+                            <td>17</td>
+                            <td>25</td>
+                            <td>0</td>
+                            <td>0</td>
+                            <td>29.41</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="batsman-name">Keshav Maharaj</div>
+                                <div class="dismissal">not out</div>
+                            </td>
+                            <td>12</td>
+                            <td>31</td>
+                            <td>40</td>
+                            <td>1</td>
+                            <td>0</td>
+                            <td>38.70</td>
+                        </tr>
+                        <tr class="extras-row">
+                            <td>
+                                <div class="batsman-name">Extras</div>
+                                <div class="dismissal">(b 8, lb 8, nb 4, w 1)</div>
+                            </td>
+                            <td colspan="6">21</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>Total</strong></td>
+                            <td colspan="6"><strong>489</strong> (151.1 ov, RR: 3.23)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="fow">
+                <div class="fow-title">Fall of wickets:</div>
+                1-82 (Aiden Markram, 26.5 ov), 2-82 (Ryan Rickelton, 27.2 ov), 3-166 (Temba Bavuma, 57.2 ov), 4-187 (Tristan Stubbs, 65.4 ov), 5-201 (Wiaan Mulder, 72.2 ov), 6-246 (Tony de Zorzi, 94.5 ov), 7-334 (Kyle Verreynne, 120.3 ov), 8-431 (Senuran Muthusamy, 138.1 ov), 9-462 (Simon Harmer, 143.1 ov), 10-489 (Marco Jansen, 151.1 ov)
+            </div>
+
+            <div class="bowling-section">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bowling</th>
+                                <th>O</th>
+                                <th>M</th>
+                                <th>R</th>
+                                <th>W</th>
+                                <th>ECON</th>
+                                <th>WD</th>
+                                <th>NB</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="batsman-name">Jasprit Bumrah</td>
+                                <td>32</td>
+                                <td>10</td>
+                                <td>75</td>
+                                <td>2</td>
+                                <td>2.34</td>
+                                <td>0</td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td class="batsman-name">Mohammed Siraj</td>
+                                <td>30</td>
+                                <td>5</td>
+                                <td>106</td>
+                                <td>2</td>
+                                <td>3.53</td>
+                                <td>1</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td class="batsman-name">Nitish Kumar Reddy</td>
+                                <td>6</td>
+                                <td>0</td>
+                                <td>25</td>
+                                <td>0</td>
+                                <td>4.16</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td class="batsman-name">Washington Sundar</td>
+                                <td>26</td>
+                                <td>5</td>
+                                <td>58</td>
+                                <td>0</td>
+                                <td>2.23</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td class="batsman-name">Kuldeep Yadav</td>
+                                <td>29.1</td>
+                                <td>4</td>
+                                <td>115</td>
+                                <td>4</td>
+                                <td>3.94</td>
+                                <td>0</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td class="batsman-name">Ravindra Jadeja</td>
+                                <td>28</td>
+                                <td>2</td>
+                                <td>94</td>
+                                <td>2</td>
+                                <td>3.35</td>
+                                <td>0</td>
+                                <td>1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="hud.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Series - Cricinfo HUD</title>
+
+    <!-- HUD Main CSS -->
+    <link rel="stylesheet" href="hud.css" />
+
+    <!-- T20 Schedule CSS -->
+    <style>
+        .schedule-container{
+            text-align:center;
+            width: 450px;
+            margin: 120px auto; /* ensures it appears below navbar */
+            color:white;
+        }
+        .schedule-title{
+            font-size:22px;
+            font-weight:900;
+            margin-bottom:5px;
+        }
+        .schedule-subtitle{
+            font-size:15px;
+            font-weight:600;
+            margin-bottom:25px;
+            color:#7bd3ff;
+        }
+        .match-card{
+            background:#4574a9;
+            border-radius:40px;
+            padding:10px 25px;
+            margin:10px 0;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            border:2px solid #2373c4;
+        }
+        .match-date{
+            text-align:left;
+            font-size:16px;
+            font-weight:700;
+            margin-bottom:4px;
+            color:#071c28;
+        }
+        .team{
+            display:flex;
+            align-items:center;
+            gap:6px;
+            font-size:16px;
+            font-weight:700;
+        }
+        .team img{
+            width:28px;
+            height:18px;
+            border-radius:3px;
+            border:1px solid #ffffff90;
+        }
+        .vs{
+            font-size:18px;
+            font-weight:900;
+            color:#fff;
+            margin:0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hud-bg"></div>
+
+    <header class="hud-header">
+        <div class="logo">CRICINFO <span>HUD</span></div>
+        <nav class="hud-nav">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="player.html">Players</a>
+            <a href="series.html" class="active">Series</a>
+            <a href="teams.html">Teams</a>
+            <a href="livescore.html">Live Score</a>
+        </nav>
+    </header>
+
+
+    <!-- ============================= -->
+    <!--      T20 SCHEDULE SECTION     -->
+    <!-- ============================= -->
+    <div class="schedule-container">
+
+        <div class="schedule-title">ICC T20 WORLD CUP 2026 SCHEDULE<br></div>
+        
+
+        <div class="match-date">16 FEB</div>
+         <div class="match-card">
+            <div class="team"><img src="/image/india.svg"> INDIA</div>
+            <div class="vs">v</div>
+
+            <div class="team"><img src="/image/australia.png"> AUSTRALIA</div>
+        </div>
+<div class="match-date">17 FEB</div>
+        <div class="match-card">
+            <div class="team"><img src="/image/srilanka.webp"> SRILANKA</div>
+            <div class="vs">v</div>
+            <div class="team"><img src="/image/southafrica.jpg"> SOUTH AFRICA</div>
+        </div>
+
+        <div class="match-card">
+            <div class="team"><img src="/image/england.png"> ENGLAND</div>
+            <div class="vs">v</div>
+            <div class="team"><img src="/image/scotland.png"> SCOTLAND</div>
+        </div> 
+
+
+
+        
+<div class="match-date">20 FEB</div>
+        <div class="match-card">
+            <div class="team"><img src="/image/pakistan.png"> PAKISTAN</div>
+            <div class="vs">v</div>
+            <div class="team"><img src="/image/india.svg"> INDIA</div>
+        </div>
+<div class="match-date">21 FEB</div>
+        <div class="match-card">
+            <div class="team"><img src="/image/southafrica.jpg"> SOUTH AFRICA</div>
+            <div class="vs">v</div>
+            <div class="team"><img src="/image/bangladesh.png"> BANGLADESH</div>
+        </div>
+<div class="match-date">22 FEB</div>
+        <div class="match-card">
+            <div class="team"><img src="/image/australia.png"> AUSTRALIA</div>
+            <div class="vs">v</div>
+            <div class="team"><img src="/image/england.png"> ENGLAND</div>
+        </div>
+
+        <div class="match-card">
+            <div class="team"><img src="/image/westindies.webp"> INDIES</div>
+            <div class="vs">v</div>
+            <div class="team"><img src="/image/US.webp"> UNITED STATES</div>
+        </div>
+
+        <!-- Continue adding the remaining match cards here
+             (same as the schedule you pasted earlier)
+        -->
+
+    </div>
+
+    <script src="hud.js"></script>
+</body>
+</html>

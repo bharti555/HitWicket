@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Profile - Cricinfo HUD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Global Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+            color: #04466f;
+        }
+
+        body {
+            background: url('/image/stadium.jpg') no-repeat center center fixed;
+            background-size: cover;
+            background-color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        /* Overlay to make text readable */
+        .hud-bg {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(161, 201, 205, 0.1);
+            z-index: -1;
+        }
+
+        /* Animated Grid */
+        .hud-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                to bottom,
+                #87CEFA33 0px,
+                #87CEFA33 2px,
+                transparent 2px,
+                transparent 40px
+            ), repeating-linear-gradient(
+                to right,
+                #87CEFA33 0px,
+                #87CEFA33 2px,
+                transparent 2px,
+                transparent 40px
+            );
+            animation: moveGrid 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-40px); }
+        }
+
+        /* Header */
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            border-bottom: 2px solid #4289b5;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(66, 137, 181, 0.2);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #054e7b;
+            text-shadow: 0 0 10px #87CEFA;
+        }
+
+        .logo span {
+            color: #031724;
+        }
+
+        /* Navigation */
+        .hud-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .hud-nav a {
+            text-decoration: none;
+            font-size: 16px;
+            padding: 10px 16px;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+            color: #031224f0;
+            font-weight: 600;
+        }
+
+        .hud-nav a:hover,
+        .hud-nav .active {
+            border-bottom: 3px solid #030f1f;
+            text-shadow: 0 0 8px #87CEFA;
+        }
+
+        /* Player Container */
+        .player-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* LEFT PANEL */
+        .player-left {
+            width: 320px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 2px solid rgba(66, 137, 181, 0.6);
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(66, 137, 181, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .player-left:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 40px rgba(66, 137, 181, 0.5);
+            border-color: #4289b5;
+        }
+
+        .player-left::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(135, 206, 250, 0.1), rgba(4, 70, 111, 0.05));
+            border-radius: 15px;
+            z-index: -1;
+        }
+
+        .player-name {
+            font-size: 32px;
+            font-weight: 900;
+            color: #054e7b;
+            margin-bottom: 8px;
+            text-shadow: 0 0 15px rgba(135, 206, 250, 0.6);
+            animation: nameGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes nameGlow {
+            0%, 100% { text-shadow: 0 0 15px rgba(135, 206, 250, 0.6); }
+            50% { text-shadow: 0 0 25px rgba(135, 206, 250, 0.9); }
+        }
+
+        .player-country {
+            font-size: 16px;
+            color: #0a4ca4;
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .icon-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(135, 206, 250, 0.2);
+            border: 2px solid rgba(66, 137, 181, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(135, 206, 250, 0.4);
+            border-color: #4289b5;
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 0 20px rgba(66, 137, 181, 0.6);
+        }
+
+        .profile-pic {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 5px solid #4289b5;
+            margin: auto;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(66, 137, 181, 0.7);
+            position: relative;
+            animation: profileFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes profileFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .profile-pic::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(135, 206, 250, 0.4), transparent);
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(1.05) contrast(1.1);
+        }
+
+        /* Level Badge */
+        .level-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #4289b5, #87CEFA);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(66, 137, 181, 0.8);
+            z-index: 10;
+        }
+
+        /* Rank Badge */
+        .rank-badge {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 15px;
+            border-radius: 20px;
+            border: 2px solid #4289b5;
+            font-size: 12px;
+            color: #054e7b;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(66, 137, 181, 0.5);
+            z-index: 10;
+        }
+
+        /* RIGHT PANEL */
+        .player-right {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            padding: 30px;
+            border: 2px solid rgba(66, 137, 181, 0.6);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(66, 137, 181, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .player-right:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(66, 137, 181, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .stat-box {
+            padding: 20px;
+            background: rgba(135, 206, 250, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(66, 137, 181, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(135, 206, 250, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .stat-box:hover {
+            background: rgba(135, 206, 250, 0.2);
+            border-color: #4289b5;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(66, 137, 181, 0.4);
+        }
+
+        .stat-box:hover::before {
+            left: 100%;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #054e7b;
+            margin-bottom: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0a4ca4;
+            text-shadow: 0 0 10px rgba(135, 206, 250, 0.4);
+        }
+
+        .teams {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .team-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #87CEFA, #4289b5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 0 15px rgba(66, 137, 181, 0.5);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .team-link {
+            color: #0a4ca4;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 5px rgba(135, 206, 250, 0.3);
+        }
+
+        .team-link:hover {
+            color: #054e7b;
+            text-shadow: 0 0 15px rgba(135, 206, 250, 0.8);
+            transform: scale(1.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .player-container {
+                flex-direction: column;
+            }
+
+            .player-left {
+                width: 100%;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hud-header {
+                flex-direction: column;
+                gap: 20px;
+                padding: 15px 20px;
+            }
+
+            .hud-nav {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hud-nav a {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+
+            .player-name {
+                font-size: 28px;
+            }
+
+            .profile-pic {
+                width: 180px;
+                height: 180px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .player-container {
+                margin: 20px auto;
+            }
+        }
+
+        /* Scroll Animation */
+        .player-container:nth-child(even) {
+            animation-delay: 0.2s;
+        }
+
+        .player-container:nth-child(odd) {
+            animation-delay: 0.4s;
+        }
+    </style>
+</head>
+<body>
+    <div class="hud-bg"></div>
+
+    <header class="hud-header">
+        <div class="logo">CRICINFO <span>HUD</span></div>
+        <nav class="hud-nav">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="player.html" class="active">Players</a>
+            <a href="series.html">Series</a>
+            <a href="teams.html">Teams</a>
+            <a href="livescore.html">Live Score</a>
+        </nav>
+    </header>
+
+
+    <!-- HARDIK PANDAYA -->
+    <div class="player-container">
+        <div class="player-left">
+            <div class="level-badge">LVL 99</div>
+            <div class="player-name">HARDIK PANDAYA</div>
+            <div class="player-country">India</div>
+
+            <div class="icon-row">
+                <div class="icon-btn">👥</div>
+                <div class="icon-btn">🔁</div>
+                <div class="icon-btn">🔗</div>
+            </div>
+
+            <div class="profile-pic">
+                <div class="rank-badge">🏆 #1 ICC</div>
+                <img src="/image/hardik.jpg" alt="Hardik Pandaya">
+            </div>
+        </div>
+
+        <div class="player-right">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">FULL NAME</div>
+                    <div class="stat-value">Hardik Pandaya</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BORN</div>
+                    <div class="stat-value">Oct 11, 1993, Gujarat</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">AGE</div>
+                    <div class="stat-value">32y</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BATTING STYLE</div>
+                    <div class="stat-value">Right handed Batsman</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BOWLING STYLE</div>
+                    <div class="stat-value">Right arm </div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">TEAMS</div>
+                    <div class="teams">
+                        <div class="team-icon">🏏</div>
+                        <a class="team-link" href="#">GT</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIRAT KOHLI -->
+    <div class="player-container">
+        <div class="player-left">
+            <div class="level-badge">LVL 98</div>
+            <div class="player-name">Kohli</div>
+            <div class="player-country">India</div>
+
+            <div class="icon-row">
+                <div class="icon-btn">👥</div>
+                <div class="icon-btn">🔁</div>
+                <div class="icon-btn">🔗</div>
+            </div>
+
+            <div class="profile-pic">
+                <div class="rank-badge">🏆 #3 ICC</div>
+                <img src="/image/virat.png" alt="Virat Kohli">
+            </div>
+        </div>
+
+        <div class="player-right">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">FULL NAME</div>
+                    <div class="stat-value">Virat Kohli</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BORN</div>
+                    <div class="stat-value">Nov 05, 1988, Delhi</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">AGE</div>
+                    <div class="stat-value">37y</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BATTING STYLE</div>
+                    <div class="stat-value">Right handed Batsman</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BOWLING STYLE</div>
+                    <div class="stat-value">Right arm Medium-pace</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">TEAMS</div>
+                    <div class="teams">
+                        <div class="team-icon">🏏</div>
+                        <a class="team-link" href="#">RCB</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JASPRIT BUMRAH -->
+    <div class="player-container">
+        <div class="player-left">
+            <div class="level-badge">LVL 95</div>
+            <div class="player-name">Bumrah</div>
+            <div class="player-country">India</div>
+
+            <div class="icon-row">
+                <div class="icon-btn">👥</div>
+                <div class="icon-btn">🔁</div>
+                <div class="icon-btn">🔗</div>
+            </div>
+
+            <div class="profile-pic">
+                <div class="rank-badge">🎯 #1 ICC</div>
+                <img src="/image/bumrah.webp" alt="Jasprit Bumrah">
+            </div>
+        </div>
+
+        <div class="player-right">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">FULL NAME</div>
+                    <div class="stat-value">Jasprit Bumrah</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BORN</div>
+                    <div class="stat-value">Dec 06, 1993, Ahmedabad, Gujarat</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">AGE</div>
+                    <div class="stat-value">31y</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BATTING STYLE</div>
+                    <div class="stat-value">Right arm</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BOWLING STYLE</div>
+                    <div class="stat-value">Right arm Fast-pace</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">TEAMS</div>
+                    <div class="teams">
+                        <div class="team-icon">🏏</div>
+                        <a class="team-link" href="#">Mumbai Indians</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEVE SMITH -->
+    <div class="player-container">
+        <div class="player-left">
+            <div class="level-badge">LVL 97</div>
+            <div class="player-name">Smith</div>
+            <div class="player-country">Australia</div>
+
+            <div class="icon-row">
+                <div class="icon-btn">👥</div>
+                <div class="icon-btn">🔁</div>
+                <div class="icon-btn">🔗</div>
+            </div>
+
+            <div class="profile-pic">
+                <div class="rank-badge">🏆 #4 ICC</div>
+                <img src="/image/smith.avif" alt="Steve Smith">
+            </div>
+        </div>
+
+        <div class="player-right">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">FULL NAME</div>
+                    <div class="stat-value">Steve Smith</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BORN</div>
+                    <div class="stat-value">Jun 02, 1989, Sydney, Australia</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">AGE</div>
+                    <div class="stat-value">36y</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BATTING STYLE</div>
+                    <div class="stat-value">Right handed</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">BOWLING STYLE</div>
+                    <div class="stat-value">Right arm Leg-break</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-label">TEAMS</div>
+                    <div class="teams">
+                        <div class="team-icon">🏏</div>
+                        <a class="team-link" href="#">RCB</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="hud.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Teams - Cricinfo HUD</title>
+
+    <!-- HUD THEME -->
+    <link rel="stylesheet" href="hud.css" />
+
+    <!-- TEAM PAGE STYLE -->
+    <style>
+        body{
+            background:#f5f7fc;
+            margin:0;
+            font-family:Arial, sans-serif;
+        }
+
+        .page-title{
+            font-size:48px;
+            font-weight:900;
+            padding:40px 60px 10px;
+            color:#00e1ff;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tabs{
+            display:flex;
+            gap:25px;
+            padding:0 60px;
+            border-bottom:2px solid #ddd;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tab{
+            font-size:18px;
+            font-weight:600;
+            padding-bottom:12px;
+            cursor:pointer;
+            color:#ccc;
+        }
+
+        .tab.active{
+            color:#00e1ff;
+            border-bottom:4px solid #00e1ff;
+        }
+
+        .teams-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+            gap:30px;
+            padding:40px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .team-card{
+            background:#001a70;
+            border-radius:20px;
+            padding:45px 20px 60px;
+            text-align:center;
+            cursor:pointer;
+            transition:0.3s;
+        }
+        .team-card:hover{
+            transform:translateY(-8px);
+        }
+
+        .team-logo{
+            width:95px;
+            height:95px;
+            object-fit:contain;
+            background:white;
+            border-radius:50%;
+            padding:10px;
+            margin-bottom:20px;
+        }
+
+        .team-name{
+            color:white;
+            font-size:26px;
+            font-weight:800;
+            margin-bottom:25px;
+        }
+
+        .team-btn{
+            padding:10px 22px;
+            background:white;
+            border-radius:30px;
+            font-size:14px;
+            font-weight:700;
+            display:inline-block;
+            color:#001a70;
+        }
+
+        .hud-bg{
+            position:fixed;
+            top:0; left:0;
+            width:100%;
+            height:100%;
+            z-index:0;
+            opacity:0.25;
+        }
+    </style>
+
+    <!-- CLICK HANDLER -->
+    <script>
+        function openTeam(teamName) {
+            window.location.href = "t.html?team=" + teamName;
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="hud-bg"></div>
+
+    <header class="hud-header">
+        <div class="logo">CRICINFO <span>HUD</span></div>
+        <nav class="hud-nav">
+            <a href="index.html">Home</a>
+            <a href="features.html">Features</a>
+            <a href="player.html">Players</a>
+            <a href="series.html">Series</a>
+            <a href="teams.html" class="active">Teams</a>
+            <a href="livescore.html">Live Score</a>
+        </nav>
+    </header>
+
+    <div class="page-title">TEAMS</div>
+
+    <div class="tabs">
+        <div class="tab active">MEN</div>
+    </div>
+
+    <div class="teams-grid">
+
+        <div class="team-card" onclick="openTeam('india')">
+            <img src="/image/india.svg" class="team-logo">
+            <div class="team-name">INDIA</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('australia')">
+            <img src="/image/australia.png" class="team-logo">
+            <div class="team-name">AUSTRALIA</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('england')">
+            <img src="/image/england.png" class="team-logo">
+            <div class="team-name">ENGLAND</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('pakistan')">
+            <img src="/image/pakistan.png" class="team-logo">
+            <div class="team-name">PAKISTAN</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('bangladesh')">
+            <img src="/image/bangladesh.png" class="team-logo">
+            <div class="team-name">BANGLADESH</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('southafrica')">
+            <img src="/image/southafrica.jpg" class="team-logo">
+            <div class="team-name">SOUTH AFRICA</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('srilanka')">
+            <img src="/image/srilanka.webp" class="team-logo">
+            <div class="team-name">SRI LANKA</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+        <div class="team-card" onclick="openTeam('westindies')">
+            <img src="/image/westindies.webp" class="team-logo">
+            <div class="team-name">WEST INDIES</div>
+            <div class="team-btn">TEAM PROFILE</div>
+        </div>
+
+    </div>
+
+    <script src="hud.js"></script>
+</body>
+</html>
